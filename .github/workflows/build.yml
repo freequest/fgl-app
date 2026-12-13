@@ -1,0 +1,85 @@
+# Builds the ForeverGearLab Companion from this public repository (freequest/fgl-app), where the
+# site's repository copies the app (its companion workflow, "mirror"). Actions in a public
+# repository cost nothing, and a build made here is one an open-source signing service can trace
+# back to its source: SignPath Foundation signs the Windows installer when the project is set up
+# (see SIGNING.md); until then the installers are built unsigned.
+#
+# Runs on every change here, or by hand with a version (the site's own builds are 0.1.<run>).
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 0.1.150 (empty: 0.1.<run number>)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    outputs:
+      windows-artifact-id: ${{ steps.upload-win.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+      - name: Version
+        shell: bash
+        run: npm version --no-git-tag-version --allow-same-version "${{ inputs.version || format('0.1.{0}', github.run_number) }}"
+      - name: Build the installer (unsigned)
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist -- --publish never
+      - name: Keep the Windows installer for signing
+        id: upload-win
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Keep the macOS installers
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  # SignPath Foundation (free code signing for open-source projects) signs the Windows
+  # installer once the project is approved and these are set in the repository's settings:
+  # the secret SIGNPATH_API_TOKEN and the variables SIGNPATH_ORGANIZATION_ID,
+  # SIGNPATH_PROJECT_SLUG and SIGNPATH_SIGNING_POLICY_SLUG. Until then this step is skipped.
+  sign-windows:
+    needs: build
+    if: vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign with SignPath
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.windows-artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-signed
+          path: signed/*.exe
+          if-no-files-found: error
