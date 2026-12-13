@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'"
+    />
+    <title>ForeverGearLab Companion</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- The sheet line of a drawing, as on the site: the tab's sheet and the app's version. -->
+    <header class="sheet">
+      <div class="ruler" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+      <div class="sheet-line">
+        <span id="sheetName">Sheet 01 · Home</span>
+        <span id="version"></span>
+      </div>
+    </header>
+    <main>
+      <div class="panel" data-panel="home">
+        <section id="readout" class="readout"></section>
+        <section id="account"></section>
+        <section>
+          <h2>Status</h2>
+          <ul class="status" id="summary"></ul>
+        </section>
+        <section>
+          <h2>Latest</h2>
+          <ol class="log timeline" id="recent"></ol>
+          <div class="row"><button class="link" type="button" data-go="activity">See all activity</button></div>
+        </section>
+      </div>
+      <div class="panel" data-panel="logs" hidden><section id="logsBox"></section></div>
+      <div class="panel" data-panel="sharing" hidden><section id="sharing"></section></div>
+      <div class="panel" data-panel="updates" hidden><section id="updates"></section></div>
+      <div class="panel" data-panel="settings" hidden>
+        <section id="game"></section>
+        <section id="startup"></section>
+      </div>
+      <div class="panel" data-panel="activity" hidden>
+        <section>
+          <h2>Activity</h2>
+          <ol class="log" id="activity"></ol>
+        </section>
+      </div>
+    </main>
+    <!-- The console at the foot, as on the site: the emblem (Home), then the tabs, numbered. -->
+    <nav class="tabs console" role="tablist">
+      <button type="button" class="mark" data-go="home" aria-label="Home">
+        <img src="emblem.png" alt="" />
+      </button>
+      <button role="tab" data-tab="home" aria-selected="true"><i>01</i> Home</button>
+      <button role="tab" data-tab="logs"><i>02</i> Logs</button>
+      <button role="tab" data-tab="sharing"><i>03</i> Sharing</button>
+      <button role="tab" data-tab="updates"><i>04</i> Updates<span class="dot" id="updatesDot" hidden></span></button>
+      <button role="tab" data-tab="settings">
+        <i>05</i> Settings<span class="dot warn" id="settingsDot" hidden></span>
+      </button>
+      <button role="tab" data-tab="activity"><i>06</i> Activity</button>
+    </nav>
+    <!-- Over the whole window: a new version (Update now) or, after an update, what is new. -->
+    <div id="gate" class="gate" hidden></div>
+    <script src="renderer.js"></script>
+  </body>
+</html>

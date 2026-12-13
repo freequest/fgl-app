@@ -1,0 +1,67 @@
+{
+  "name": "forevergearlab-companion",
+  "productName": "ForeverGearLab Companion",
+  "version": "0.1.0",
+  "description": "Uploads your WoW Forever combat log analyses to ForeverGearLab and, if you want, shares world data from the GearExport addon.",
+  "main": "src/app/main.js",
+  "license": "GPL-3.0-or-later",
+  "repository": "github:freequest/fgl-app",
+  "private": true,
+  "author": "ForeverGearLab",
+  "homepage": "https://forevergearlab.com/companion.html",
+  "scripts": {
+    "start": "node scripts/sync-shared.cjs && electron .",
+    "test": "node --test test/core.test.cjs",
+    "dist": "node scripts/sync-shared.cjs && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.forevergearlab.companion",
+    "productName": "ForeverGearLab Companion",
+    "files": [
+      "src/**/*",
+      "build/*.png",
+      "package.json",
+      "CHANGELOG.md"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "scripts/adhoc-sign.cjs",
+    "mac": {
+      "category": "public.app-category.games",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "ForeverGearLab Companion"
+    },
+    "artifactName": "ForeverGearLab-Companion-${os}-${arch}.${ext}"
+  }
+}
